@@ -1,10 +1,9 @@
 package main
 
 import (
-	"fmt"
-	"log"
 	"net/http"
 	"encoding/json"
+	"strings"
 )
 
 func handlerValidate(w http.ResponseWriter, r *http.Request) {
@@ -12,7 +11,7 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 		Body string `json:"body"`
 	}
 	type returnVals struct {
-		Valid bool `json:"valid"`
+		CleanedBody string `json:"cleaned_body"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -29,7 +28,20 @@ func handlerValidate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	badWords := map[string]bool{
+		"kerfuffle": true,
+		"sharbert": true,
+		"fornax": true,
+	}
+
+	words := strings.Split(params.Body, " ")
+	for index, word := range words {
+		if badWords[strings.ToLower(word)] {
+			words[index] = "****"
+		}
+	}
+
 	respondWithJSON(w, http.StatusOK, returnVals{
-		Valid: true,
+		CleanedBody: strings.Join(words, " "),
 	})
 }
