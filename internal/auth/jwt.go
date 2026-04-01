@@ -6,6 +6,8 @@ import (
 	"strings"
 	"errors"
 	"net/http"
+	"crypto/rand"
+	"encoding/hex"
 
 	"github.com/google/uuid"
 	"github.com/golang-jwt/jwt/v5"
@@ -17,6 +19,12 @@ const (
 	// TokenTypeAccess -
 	TokenTypeAccess TokenType = "chirpy-access"
 )
+
+func MakeRefreshToken() string {
+	b := make([]byte, 32)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
 
 
 func MakeJWT(
