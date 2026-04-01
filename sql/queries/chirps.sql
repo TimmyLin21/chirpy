@@ -16,3 +16,7 @@ ORDER BY created_at;
 -- name: GetChirpsByID :one
 SELECT * FROM chirps
 WHERE id = $1;
+
+-- name: DeleteChirpsByID :exec
+DELETE FROM chirps
+WHERE id = $1;
