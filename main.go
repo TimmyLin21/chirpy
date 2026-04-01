@@ -6,10 +6,8 @@ import (
 	"net/http"
 	"os"
 	"sync/atomic"
-	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 
 	"github.com/TimmyLin21/chirpy/internal/database"
@@ -19,6 +17,7 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	db			   *database.Queries
 	platform 	   string
+	secret		   string
 }
 
 func main() {
@@ -30,6 +29,11 @@ func main() {
 	if platform == "" {
 		log.Fatal("PLATFORM must be set")
 	}
+	secret := os.Getenv("SECRET")
+	if secret == "" {
+		log.Fatal("JWT_SECRET environment variable is not set")
+	}
+
 	dbURL := os.Getenv("DB_URL")
 	if dbURL == "" {
 		log.Fatal("DB_URL does not exist")
@@ -44,6 +48,7 @@ func main() {
 		fileserverHits: atomic.Int32{},
 		db: dbQueries,
 		platform: platform,
+		secret: secret,
 	}
 
 	mux := http.NewServeMux()
