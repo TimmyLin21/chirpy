@@ -1,8 +1,8 @@
 package main
 
 import (
-	"net/http"
 	"encoding/json"
+	"net/http"
 	"time"
 
 	"github.com/TimmyLin21/chirpy/internal/auth"
@@ -11,14 +11,14 @@ import (
 
 func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Password 			string `json:"password"`
-		Email 				string `json:"email"`
+		Password string `json:"password"`
+		Email    string `json:"email"`
 	}
 
 	type response struct {
 		User
-		Token	  		string	`json:"token"`
-		RefreshToken	string  `json:"refresh_token"`
+		Token        string `json:"token"`
+		RefreshToken string `json:"refresh_token"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -33,7 +33,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		respondWithError(w, http.StatusUnauthorized, "Incorrect email or password", err)
 		return
-	}	
+	}
 
 	matched, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
 	if err != nil || !matched {
@@ -42,9 +42,9 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	refreshToken := auth.MakeRefreshToken()
-	_, err = cfg.db.CreateRefreshToken(r.Context(),database.CreateRefreshTokenParams{
-		Token: refreshToken,
-		UserID: user.ID,
+	_, err = cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
+		Token:     refreshToken,
+		UserID:    user.ID,
 		ExpiresAt: time.Now().UTC().Add(60 * 24 * time.Hour),
 	})
 	if err != nil {
@@ -62,15 +62,15 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-
 	respondWithJSON(w, http.StatusOK, response{
 		User: User{
-			ID:        user.ID,
-			Email:     user.Email,
-			CreatedAt: user.CreatedAt,
-			UpdatedAt: user.UpdatedAt,
+			ID:          user.ID,
+			Email:       user.Email,
+			CreatedAt:   user.CreatedAt,
+			UpdatedAt:   user.UpdatedAt,
+			IsChirpyRed: user.IsChirpyRed,
 		},
-		Token: accessToken,
+		Token:        accessToken,
 		RefreshToken: refreshToken,
 	})
 }
