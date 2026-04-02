@@ -15,9 +15,10 @@ import (
 
 type apiConfig struct {
 	fileserverHits atomic.Int32
-	db			   *database.Queries
-	platform 	   string
-	secret		   string
+	db             *database.Queries
+	platform       string
+	secret         string
+	polkaKey       string
 }
 
 func main() {
@@ -33,6 +34,10 @@ func main() {
 	if secret == "" {
 		log.Fatal("JWT_SECRET environment variable is not set")
 	}
+	polkaKey := os.Getenv("POLKA_KEY")
+	if polkaKey == "" {
+		log.Fatal("POLKA_KEY environment variable is not set")
+	}
 
 	dbURL := os.Getenv("DB_URL")
 	if dbURL == "" {
@@ -44,11 +49,12 @@ func main() {
 	}
 	dbQueries := database.New(dbConn)
 
-	apiCfg := apiConfig {
+	apiCfg := apiConfig{
 		fileserverHits: atomic.Int32{},
-		db: dbQueries,
-		platform: platform,
-		secret: secret,
+		db:             dbQueries,
+		platform:       platform,
+		secret:         secret,
+		polkaKey:       polkaKey,
 	}
 
 	mux := http.NewServeMux()
@@ -64,14 +70,14 @@ func main() {
 	mux.HandleFunc("GET /api/chirps", apiCfg.handlerChirpsGet)
 	mux.HandleFunc("GET /api/chirps/{chirpID}", apiCfg.handlerChirpsGetByID)
 	mux.HandleFunc("DELETE /api/chirps/{chirpID}", apiCfg.handlerChirpsDeleteByID)
-	
+
 	mux.HandleFunc("POST /api/polka/webhooks", apiCfg.handlerPolkaWebhooks)
 
 	mux.HandleFunc("GET /admin/metrics", apiCfg.handlerMetrics)
 	mux.HandleFunc("POST /admin/reset", apiCfg.handlerReset)
 
-	server := &http.Server {
-		Addr: ":" + port,
+	server := &http.Server{
+		Addr:    ":" + port,
 		Handler: mux,
 	}
 

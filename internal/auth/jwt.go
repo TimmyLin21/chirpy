@@ -1,16 +1,16 @@
 package auth
 
 import (
-	"time"
-	"fmt"
-	"strings"
-	"errors"
-	"net/http"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
 
-	"github.com/google/uuid"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 )
 
 type TokenType string
@@ -25,7 +25,6 @@ func MakeRefreshToken() string {
 	rand.Read(b)
 	return hex.EncodeToString(b)
 }
-
 
 func MakeJWT(
 	userID uuid.UUID,
@@ -79,7 +78,20 @@ func GetBearerToken(headers http.Header) (string, error) {
 		return "", errors.New("no auth header included in request")
 	}
 	authStrings := strings.Fields(auth)
-	if len(authStrings) != 2 || authStrings[0] != "Bearer"{
+	if len(authStrings) != 2 || authStrings[0] != "Bearer" {
+		return "", fmt.Errorf("Invalid authorization format")
+	}
+
+	return strings.TrimSpace(authStrings[1]), nil
+}
+
+func GetAPIKey(headers http.Header) (string, error) {
+	auth := headers.Get("Authorization")
+	if auth == "" {
+		return "", errors.New("no auth header included in request")
+	}
+	authStrings := strings.Fields(auth)
+	if len(authStrings) != 2 || authStrings[0] != "ApiKey" {
 		return "", fmt.Errorf("Invalid authorization format")
 	}
 
